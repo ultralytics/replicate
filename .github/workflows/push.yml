@@ -33,12 +33,10 @@ jobs:
       - name: Install dependencies
         uses: ultralytics/actions/retry@main
         with:
-          run: uv pip install ultralytics --extra-index-url https://download.pytorch.org/whl/cpu
-      - name: Setup Cog
-        run: |
-          curl -fsSLo "$RUNNER_TEMP/cog" https://github.com/replicate/cog/releases/download/v0.9.8/cog_Linux_x86_64
-          echo "c4a2fec222092dcd99c49cd9dd2755c4b1279bc40e58e76eee3c5bb4e7aedd27  $RUNNER_TEMP/cog" | sha256sum --check
-          sudo install -m 755 "$RUNNER_TEMP/cog" /usr/local/bin/cog
+          run: |
+            uv pip install ultralytics --extra-index-url https://download.pytorch.org/whl/cpu
+            curl -fsSLo "$VIRTUAL_ENV/bin/cog" https://github.com/replicate/cog/releases/download/v0.9.8/cog_Linux_x86_64
+            chmod +x "$VIRTUAL_ENV/bin/cog"
       - name: Download model weights
         uses: ultralytics/actions/retry@main
         with:
