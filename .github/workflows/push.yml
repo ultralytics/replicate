@@ -33,11 +33,10 @@ jobs:
       - name: Install dependencies
         uses: ultralytics/actions/retry@main
         with:
-          run: uv pip install ultralytics --extra-index-url https://download.pytorch.org/whl/cpu
-      - name: Setup Cog
-        uses: replicate/setup-cog@v2
-        with:
-          token: ${{ secrets.REPLICATE_API_TOKEN }}
+          run: |
+            uv pip install ultralytics --extra-index-url https://download.pytorch.org/whl/cpu
+            curl -fsSLo "$VIRTUAL_ENV/bin/cog" https://github.com/replicate/cog/releases/download/v0.9.8/cog_Linux_x86_64
+            chmod +x "$VIRTUAL_ENV/bin/cog"
       - name: Download model weights
         uses: ultralytics/actions/retry@main
         with:
@@ -66,4 +65,6 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: ultralytics/actions/retry@main
         with:
-          run: cd ${{ matrix.model }} && cog push
+          run: |
+            cog login --token-stdin <<< "$REPLICATE_API_TOKEN"
+            cd ${{ matrix.model }} && cog push
