@@ -30,7 +30,7 @@ After opening a PR:
 
 ```bash
 # Install local script dependencies (CPU-only torch; never bare pip install)
-uv pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+uv pip install -r requirements.txt --torch-backend cpu
 
 # Local smoke test (test_prediction.py supports only yolo11n and custom)
 python yolo11n/download.py

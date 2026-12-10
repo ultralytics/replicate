@@ -34,7 +34,7 @@ jobs:
         uses: ultralytics/actions/retry@main
         with:
           run: |
-            uv pip install ultralytics --extra-index-url https://download.pytorch.org/whl/cpu
+            uv pip install ultralytics --torch-backend cpu
             curl -fsSLo "$VIRTUAL_ENV/bin/cog" https://github.com/replicate/cog/releases/download/v0.9.8/cog_Linux_x86_64
             chmod +x "$VIRTUAL_ENV/bin/cog"
       - name: Download model weights
