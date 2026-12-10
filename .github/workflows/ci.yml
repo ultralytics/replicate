@@ -31,7 +31,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          uv pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          uv pip install -r requirements.txt --torch-backend cpu
 
       - name: Test test_prediction.py syntax
         run: |
