@@ -47,7 +47,6 @@ jobs:
         run: |
           # Test Python import works
           python -c "from yolo11n.predict import Predictor; print('yolo11n predictor import OK')"
-        continue-on-error: true
 
       - name: Validate Cog configuration
         run: |

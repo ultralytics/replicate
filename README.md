@@ -88,8 +88,8 @@ cog push # uses the image: target in cog.yaml (r8.im/ultralytics/yolo26-seg)
 ### Automated Deployment with GitHub Actions
 
 1. **Setup secrets:**
-   - Go to repository Settings → Secrets → Actions
-   - Add `REPLICATE_API_TOKEN` with your [Replicate API token](https://replicate.com/signin?next=/auth/token)
+   - Go to repository Settings → Secrets and variables → Actions
+   - Add `REPLICATE_API_TOKEN` with your [Replicate API token](https://replicate.com/account/api-tokens)
 
 2. **Deploy:**
    - **Manual**: Actions tab → "Push YOLO to Replicate" → Run workflow
@@ -97,10 +97,10 @@ cog push # uses the image: target in cog.yaml (r8.im/ultralytics/yolo26-seg)
 
 ## 🛠️ Installation
 
-Install Cog (Replicate's deployment tool):
+Install Cog (Replicate's deployment tool) v0.9.8, the version the deployment workflow uses; the predictors rely on its pydantic v1 API:
 
 ```bash
-sudo curl -o /usr/local/bin/cog -L https://github.com/replicate/cog/releases/latest/download/cog_$(uname -s)_$(uname -m)
+sudo curl -o /usr/local/bin/cog -L https://github.com/replicate/cog/releases/download/v0.9.8/cog_$(uname -s)_$(uname -m)
 sudo chmod +x /usr/local/bin/cog
 ```
 
