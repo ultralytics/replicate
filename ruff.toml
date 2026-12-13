@@ -1,2 +1,4 @@
+# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+
 [lint.flake8-bugbear]
 extend-immutable-calls = ["cog.Input"] # Cog declares predictor inputs as parameter defaults
