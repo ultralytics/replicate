@@ -8,6 +8,7 @@ Usage:
 """
 
 import argparse
+import inspect
 import sys
 from pathlib import Path
 
@@ -46,7 +47,10 @@ def test_prediction(model_dir: str, image_path: str) -> None:
         # Test prediction
         from cog import Path as CogPath
 
-        result = predictor.predict(image=CogPath(image_path))
+        # Called directly, predict() would receive Cog Input() markers instead of their defaults, so resolve them
+        params = inspect.signature(predictor.predict).parameters
+        defaults = {k: p.default.default for k, p in params.items() if k != "image"}
+        result = predictor.predict(image=CogPath(image_path), **defaults)
 
         print(f"✅ Prediction successful: {result}")
         print(f"💡 Ready to deploy: cd {model_dir} && cog push r8.im/your-username/your-model")

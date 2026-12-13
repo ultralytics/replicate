@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
+Packages Ultralytics YOLO models as [Cog](https://github.com/replicate/cog) images and deploys them to Replicate; there is no installable package.
 
 ## Core Principles (CRITICAL)
 
@@ -29,49 +29,41 @@ After opening a PR:
 ## Commands
 
 ```bash
-# Install local script dependencies (CPU-only torch; never bare pip install)
-uv pip install -r requirements.txt --torch-backend cpu
+uv pip install -r requirements.txt --torch-backend cpu # CI install (CPU torch); never bare pip install
 
 # Local smoke test (test_prediction.py supports only yolo11n and custom)
-python yolo11n/download.py
-python test_prediction.py --model yolo11n --image assets/bus.jpg
+python yolo11n/download.py && python test_prediction.py --model yolo11n --image assets/bus.jpg
 
-# Build, test, and deploy one model — run from inside the leaf model dir, weights first
+# Build, test, deploy one model from inside its leaf dir (weights first; ../../assets from yolo26/<task>/)
 cd yolo11n && python download.py && cog build
-cog predict -i image=@../assets/bus.jpg -i conf=0.25 -i iou=0.5 -i return_json=true # ../../assets from yolo26/<task>/
-cog push                                                                            # pushes to the image: target in cog.yaml; needs cog login / REPLICATE_API_TOKEN
+cog predict -i image=@../assets/bus.jpg -i conf=0.25 -i iou=0.5 -i return_json=true
+cog push # pushes to the cog.yaml image: target; needs cog login / REPLICATE_API_TOKEN
 
-# CI-equivalent checks (mirrors .github/workflows/ci.yml)
-python -m py_compile test_prediction.py && python test_prediction.py --help
-python -m py_compile replicate_metadata.py && python replicate_metadata.py --dry-run
-python -c "from yolo11n.predict import Predictor"
-python -c "import glob, yaml; [yaml.safe_load(open(f)) for f in sorted(glob.glob('**/cog.yaml', recursive=True))]"
+python replicate_metadata.py --dry-run # prints Replicate payloads, calls nothing
 ```
 
-- CI (`ci.yml`) runs the checks above on a matrix of ubuntu/macos/windows × Python 3.11/3.12; the deploy pipeline (`push.yml`) uses Python 3.12.
-- There is no pytest suite, no coverage upload, and no local formatter config — formatting is applied to PRs in CI by Ultralytics Actions.
+- `ci.yml`: ubuntu/macos/windows × Python 3.11/3.12; py_compile + `--help`/`--dry-run` of both top-level scripts, `from yolo11n.predict import Predictor`, and YAML-parses every `cog.yaml`. No pytest suite.
+- `push.yml`: Python 3.12, Cog CLI v0.9.8; every PR builds and `cog predict`s all nine models; only `main` syncs metadata and pushes.
+- `download.py`, `cog`, and `replicate_metadata.py` without `--dry-run` hit the network (weights, Docker, live Replicate API).
 
-## Architecture
+## Where to look
 
-This repo packages Ultralytics YOLO models for deployment to [Replicate](https://replicate.com) using [Cog](https://github.com/replicate/cog). It is a deployment/packaging repo, not a library — there is no installable package and no application code beyond the per-model Cog predictors plus two top-level scripts (`test_prediction.py`, `replicate_metadata.py`).
-
-Each model lives in a self-contained directory with an identical four-file layout: `cog.yaml` (build config and `image:` push target; all models run CPU-only with `gpu: false`), `predict.py` (the Cog `Predictor`), `download.py` (run **before** `cog build` — instantiates the model class with a path inside the directory so Ultralytics auto-downloads the gitignored `.pt` weights there for Cog to bundle), and `README.md` (the Replicate model card). Singletons are top-level (`yolo11n/`, `yolov8s-worldv2/`, `yoloe11s/`); the YOLO26 task family is nested under `yolo26/` (`detect`, `seg`, `sem`, `cls`, `pose`, `obb`).
-
-All predictors share the same `Output` model (`image`, `json_str`) and `predict()` signature (`image`, `conf`, `iou`, `imgsz`, `return_json`); open-vocab models add `class_names`, the YOLO26 family adds `model_size`. Key per-model differences:
-
-- **`yolo11n`** (`YOLO`) — fixed COCO classes, model loaded once in `setup()`.
-- **`yolov8s-worldv2`** (`YOLOWorld`) and **`yoloe11s`** (`YOLOE`) — open-vocabulary; `re_init_model(class_names)` rebuilds the model on **every** request to apply `set_classes(...)`. `yoloe11s` falls back to prompt-free weights (`yoloe-11s-seg-pf.pt`) when `class_names` is empty, so it stages two `.pt` files. Both need the extra `clip` git package in `cog.yaml`.
-- **`yolo26/<task>`** (`YOLO`) — one deployment per task; `re_init_model(model_size)` reloads weights only when the requested size (n/s/m/l/x) changes, and `download.py` stages all five sizes. `conf`/`iou` are accepted but ignored by `cls`/`sem` — kept so the signature and CI smoke test stay uniform. Per-task `imgsz` defaults: detect/seg/sem/pose 640, obb 1024, cls 224.
-
-Directory names and Replicate image names don't always match — `yoloe11s/` → `r8.im/ultralytics/yoloe-11s`, `yolo26/detect/` → `r8.im/ultralytics/yolo26`. `cog push` with no argument uses the `image:` field in that directory's `cog.yaml`, so run cog commands from inside the leaf model dir.
-
-Deploy pipeline (`push.yml`): triggers on push/PR to `main` and `workflow_dispatch`, with a fail-fast-disabled matrix over all nine model dirs. Every run downloads weights, `cog build`s, and smoke-tests `cog predict` against `$GITHUB_WORKSPACE/assets/bus.jpg`; because `cog predict` exits 0 even when the prediction raises, the test step greps the log for a traceback and fails on it. Two steps are gated on `github.ref == 'refs/heads/main'` (PRs build and test but never publish): `replicate_metadata.py --dir <model>` (creates the Replicate model if missing so `cog push` succeeds, then PATCHes description/readme/links) and `cog push`. The metadata script must send a custom `User-Agent` (Replicate's CDN 403s the default urllib UA from CI IPs), and `cover_image_url` is create-only — PATCH returns 200 but silently ignores it.
+- `<model>/predict.py` → Cog `Predictor`; `cog.yaml` → build config (`gpu: false`) and `image:` push target; `download.py` → stages the gitignored `.pt` weights inside the dir for `cog build`; `README.md` → the Replicate model card (synced as `readme`).
+- Model dirs: `yolo11n/`, `yolov8s-worldv2/`, `yoloe11s/`, `yolo26/{detect,seg,sem,cls,pose,obb}/`.
+- `replicate_metadata.py` → creates missing Replicate models and PATCHes page metadata; per-model copy in `SPECS`, keyed by Replicate slug.
+- `.github/workflows/push.yml` → build/test/push matrix (full nested dir paths).
 
 ## Conventions
 
-- Every source file starts with `# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license` — Ultralytics Actions adds it automatically; don't add or revert it manually.
-- Formatting is applied to PRs in CI by `format.yml` (Ultralytics Actions: Ruff + docformatter for Python, Prettier for YAML/JSON/Markdown, codespell) — match existing style rather than configuring a local formatter.
-- Predictors use `from __future__ import annotations`, which breaks Cog's pydantic schema for `Output` unless `Output.update_forward_refs(Path=Path)` follows the class — keep that line when copying a predictor.
-- New model: copy an existing model dir (for a YOLO26 task, a `yolo26/<task>/` sibling), update `cog.yaml` (`image:`, extra `python_packages`), `predict.py`, and `download.py`, add the dir path to the `push.yml` matrix (full nested path, e.g. `yolo26/seg`), and add a `SPECS` entry in `replicate_metadata.py`.
-- No versioned releases — merging to `main` is the release: every merge builds, tests, and pushes all nine images to Replicate (requires the `REPLICATE_API_TOKEN` secret).
-- `download.py` and `cog predict`/`cog build` hit the live network (weight downloads, Docker); `replicate_metadata.py` without `--dry-run` calls the live Replicate API.
+- Shared predictor contract: `Output(image, json_str)`; `predict(image, conf, iou, imgsz, return_json)`; open-vocab models add `class_names`, YOLO26 adds `model_size` (n/s/m/l/x). `cls`/`sem` accept but ignore `conf`/`iou` to keep the signature uniform. `imgsz` defaults: 640, obb 1024, cls 224.
+- Cog is pinned to 0.9.8 in `push.yml`, `requirements.txt`, and the README install; predictors rely on its pydantic v1 API (`Output.update_forward_refs(Path=Path)`, required with `from __future__ import annotations`). Newer Cog SDKs break the import; change all three together.
+- `ruff.toml` marks `cog.Input` immutable: Cog `Input(...)` parameter defaults are intended, not B008.
+- New model: copy a sibling dir, update `cog.yaml` (`image:`, extra `python_packages`), `predict.py`, `download.py`; add the dir to the `push.yml` matrix and a `SPECS` entry.
+- No versioned releases: every merge to `main` rebuilds and pushes all nine images.
+
+## Pitfalls
+
+- Dir names ≠ Replicate names (`yoloe11s/` → `ultralytics/yoloe-11s`, `yolo26/detect/` → `ultralytics/yolo26`); run `cog` from the leaf dir so `image:` applies.
+- `yolov8s-worldv2`/`yoloe11s` rebuild the model on every request to apply `set_classes` (intended); `yoloe11s` with empty `class_names` loads the prompt-free `yoloe-11s-seg-pf.pt`. Both need the `clip` git package. YOLO26 reloads only when `model_size` changes and stages all five sizes.
+- `cog predict` exits 0 when prediction raises, so `push.yml` fails on a `Traceback` in the log.
+- `replicate_metadata.py` must send its custom `User-Agent` (Replicate's CDN 403s urllib's default from CI). `cover_image_url` is create-only (PATCH returns 200 but ignores it); `readme`/`weights_url` are update-only.

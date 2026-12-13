@@ -1,0 +1,2 @@
+[lint.flake8-bugbear]
+extend-immutable-calls = ["cog.Input"] # Cog declares predictor inputs as parameter defaults
