@@ -64,15 +64,16 @@ Discover more in the [Python Docs](https://docs.ultralytics.com/usage/python).
 
 Performance on the [COCO](https://cocodataset.org/) val2017 dataset. All weights download automatically from the latest Ultralytics [release](https://github.com/ultralytics/assets/releases) on first use.
 
-| Model   | size (pixels) | mAP<sup>val</sup><sub>50-95</sub> | Speed CPU ONNX (ms) | Speed T4 TensorRT10 (ms) | params (M) | FLOPs (B) |
-| ------- | ------------- | --------------------------------- | ------------------- | ------------------------ | ---------- | --------- |
-| YOLO11n | 640           | 39.5                              | 56.1 ± 0.8          | 1.5 ± 0.0                | 2.6        | 6.5       |
-| YOLO11s | 640           | 47.0                              | 90.0 ± 1.2          | 2.5 ± 0.0                | 9.4        | 21.5      |
-| YOLO11m | 640           | 51.5                              | 183.2 ± 2.0         | 4.7 ± 0.1                | 20.1       | 68.0      |
-| YOLO11l | 640           | 53.4                              | 238.6 ± 1.4         | 6.2 ± 0.1                | 25.3       | 86.9      |
-| YOLO11x | 640           | 54.7                              | 462.8 ± 6.7         | 11.3 ± 0.2               | 56.9       | 194.9     |
+| Model   | size (pixels) | mAP<sup>val</sup><sub>50-95</sub> | CPU latency (ms) | GPU latency (ms) | params (M) | FLOPs (B) |
+| ------- | ------------- | --------------------------------- | ---------------- | ---------------- | ---------- | --------- |
+| YOLO11n | 640           | 39.5                              | 8.66 ± 0.33      | 0.399 ± 0.001    | 2.6        | 6.5       |
+| YOLO11s | 640           | 47.0                              | 19.01 ± 0.10     | 0.523 ± 0.002    | 9.4        | 21.5      |
+| YOLO11m | 640           | 51.5                              | 48.47 ± 1.59     | 0.898 ± 0.006    | 20.1       | 68.0      |
+| YOLO11l | 640           | 53.4                              | 60.03 ± 1.83     | 1.269 ± 0.009    | 25.3       | 86.9      |
+| YOLO11x | 640           | 54.7                              | 127.95 ± 1.28    | 1.854 ± 0.025    | 56.9       | 194.9     |
 
 - **mAP<sup>val</sup>** values are for single-model single-scale on the [COCO val2017](https://cocodataset.org/) dataset.
+- **Latency** is the mean ± one standard deviation per image after warmup at batch size 1 on 8 AMD EPYC 9655 cores (ONNX Runtime 1.32 FP32) and an NVIDIA RTX PRO 6000 (TensorRT 11.5 FP16). Timings exclude preprocessing and external NMS.
 - This Replicate endpoint serves only the deployed **YOLO11n** (nano) variant; the other rows are shown for reference.
 
 ## 🧩 Integrations
