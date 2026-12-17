@@ -62,16 +62,16 @@ Discover more in the [Python Docs](https://docs.ultralytics.com/usage/python).
 
 Refer to the [Segmentation Docs](https://docs.ultralytics.com/tasks/segment) for usage examples. These models are trained on [COCO-Seg](https://docs.ultralytics.com/datasets/segment/coco), including 80 classes. All models download automatically from the latest Ultralytics [release](https://github.com/ultralytics/assets/releases) on first use.
 
-| Model                                                                                        | size (pixels) | mAP<sup>box</sup><sub>50-95</sub><br>(e2e) | mAP<sup>mask</sup><sub>50-95</sub><br>(e2e) | Speed CPU ONNX (ms) | Speed T4 TensorRT10 (ms) | params (M) | FLOPs (B) |
-| -------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------ | ------------------------------------------- | ------------------- | ------------------------ | ---------- | --------- |
-| [YOLO26n-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-seg.pt) | 640           | 39.6                                       | 33.9                                        | 53.3 ± 0.5          | 2.1 ± 0.0                | 2.7        | 9.1       |
-| [YOLO26s-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-seg.pt) | 640           | 47.3                                       | 40.0                                        | 118.4 ± 0.9         | 3.3 ± 0.0                | 10.4       | 34.2      |
-| [YOLO26m-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m-seg.pt) | 640           | 52.5                                       | 44.1                                        | 328.2 ± 2.4         | 6.7 ± 0.1                | 23.6       | 121.5     |
-| [YOLO26l-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l-seg.pt) | 640           | 54.4                                       | 45.5                                        | 387.0 ± 3.7         | 8.0 ± 0.1                | 28.0       | 139.8     |
-| [YOLO26x-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x-seg.pt) | 640           | 56.5                                       | 47.0                                        | 787.0 ± 6.8         | 16.4 ± 0.1               | 62.8       | 313.5     |
+| Model                                                                                        | size (pixels) | mAP<sup>box</sup><sub>50-95</sub> | mAP<sup>mask</sup><sub>50-95</sub> | CPU latency (ms) | GPU latency (ms) | params (M) | FLOPs (B) |
+| -------------------------------------------------------------------------------------------- | ------------- | --------------------------------- | ---------------------------------- | ---------------- | ---------------- | ---------- | --------- |
+| [YOLO26n-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-seg.pt) | 640           | 40.6                              | 34.3                               | 8.92 ± 0.24      | 0.506 ± 0.001    | 2.7        | 9.3       |
+| [YOLO26s-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-seg.pt) | 640           | 48.2                              | 40.4                               | 26.06 ± 0.16     | 0.669 ± 0.001    | 10.4       | 34.5      |
+| [YOLO26m-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m-seg.pt) | 640           | 53.1                              | 44.3                               | 81.33 ± 0.10     | 1.170 ± 0.023    | 23.6       | 121.7     |
+| [YOLO26l-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l-seg.pt) | 640           | 55.2                              | 45.9                               | 92.02 ± 0.36     | 1.511 ± 0.014    | 28.0       | 140.1     |
+| [YOLO26x-seg](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x-seg.pt) | 640           | 57.2                              | 47.3                               | 197.15 ± 0.39    | 2.274 ± 0.030    | 62.8       | 314.0     |
 
 - **mAP<sup>box</sup>/mAP<sup>mask</sup>** values are for single-model single-scale on the [COCO val2017](https://cocodataset.org/) dataset. Reproduce with `yolo val segment data=coco.yaml device=0`
-- **Speed** metrics are averaged over dataset val images; CPU speeds measured with [ONNX](https://onnx.ai/) export, GPU speeds with [TensorRT](https://developer.nvidia.com/tensorrt). See [YOLO Performance Metrics](https://docs.ultralytics.com/guides/yolo-performance-metrics) for details.
+- **Latency** is the mean ± one standard deviation per image after warmup at batch size 1 on 8 AMD EPYC 9655 cores (ONNX Runtime 1.32 FP32) and an NVIDIA RTX PRO 6000 (TensorRT 11.5 FP16). Timings exclude preprocessing and external NMS.
 
 ## 🧩 Integrations
 

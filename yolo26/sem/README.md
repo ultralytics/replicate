@@ -62,16 +62,16 @@ Discover more in the [Python Docs](https://docs.ultralytics.com/usage/python).
 
 See the [Semantic Segmentation Docs](https://docs.ultralytics.com/tasks/semantic) for usage examples. These models are trained on [Cityscapes](https://docs.ultralytics.com/datasets/semantic/cityscapes), including 19 classes. All models download automatically from the latest Ultralytics [release](https://github.com/ultralytics/assets/releases) on first use.
 
-| Model                                                                                        | size (pixels) | mIoU val | Speed RTX3090 PyTorch (ms) | params (M) | FLOPs (B) |
-| -------------------------------------------------------------------------------------------- | ------------- | -------- | -------------------------- | ---------- | --------- |
-| [YOLO26n-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-sem.pt) | 1024 × 2048   | 78.3     | 4.4 ± 0.0                  | 1.6        | 22.7      |
-| [YOLO26s-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-sem.pt) | 1024 × 2048   | 80.8     | 8.4 ± 0.0                  | 6.5        | 88.8      |
-| [YOLO26m-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m-sem.pt) | 1024 × 2048   | 82.0     | 19.9 ± 0.1                 | 14.3       | 304.5     |
-| [YOLO26l-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l-sem.pt) | 1024 × 2048   | 82.9     | 26.5 ± 0.1                 | 17.9       | 384.7     |
-| [YOLO26x-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x-sem.pt) | 1024 × 2048   | 83.6     | 48.9 ± 0.2                 | 40.2       | 861.7     |
+| Model                                                                                        | size (pixels) | mIoU val | CPU latency (ms) | GPU latency (ms) | params (M) | FLOPs (B) |
+| -------------------------------------------------------------------------------------------- | ------------- | -------- | ---------------- | ---------------- | ---------- | --------- |
+| [YOLO26n-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-sem.pt) | 1024 × 2048   | 78.3     | 52.33 ± 0.13     | 0.672 ± 0.006    | 1.6        | 23.8      |
+| [YOLO26s-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-sem.pt) | 1024 × 2048   | 80.8     | 112.10 ± 0.16    | 1.041 ± 0.014    | 6.5        | 91.0      |
+| [YOLO26m-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m-sem.pt) | 1024 × 2048   | 82.0     | 267.82 ± 0.61    | 1.929 ± 0.020    | 14.3       | 305.5     |
+| [YOLO26l-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l-sem.pt) | 1024 × 2048   | 82.9     | 332.82 ± 0.60    | 2.567 ± 0.003    | 17.8       | 388.2     |
+| [YOLO26x-sem](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x-sem.pt) | 1024 × 2048   | 83.6     | 695.97 ± 1.52    | 5.004 ± 0.073    | 40.1       | 866.9     |
 
 - **mIoU val** values are for single-model single-scale on the [Cityscapes](https://www.cityscapes-dataset.com/) validation set. Reproduce with `yolo semantic val data=cityscapes.yaml device=0 imgsz=2048`
-- **Speed** metrics are averaged over Cityscapes validation images on an RTX3090 (PyTorch). See [YOLO Performance Metrics](https://docs.ultralytics.com/guides/yolo-performance-metrics) for details.
+- **Latency** is the mean ± one standard deviation per image after warmup at batch size 1 on 8 AMD EPYC 9655 cores (ONNX Runtime 1.32 FP32) and an NVIDIA RTX PRO 6000 (TensorRT 11.5 FP16). Timings exclude preprocessing.
 
 ## 🧩 Integrations
 

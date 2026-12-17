@@ -62,16 +62,16 @@ Discover more in the [Python Docs](https://docs.ultralytics.com/usage/python).
 
 Consult the [Classification Docs](https://docs.ultralytics.com/tasks/classify) for usage examples. These models are trained on [ImageNet](https://docs.ultralytics.com/datasets/classify/imagenet), covering 1000 classes. All models download automatically from the latest Ultralytics [release](https://github.com/ultralytics/assets/releases) on first use.
 
-| Model                                                                                        | size (pixels) | acc top1 | acc top5 | Speed CPU ONNX (ms) | Speed T4 TensorRT10 (ms) | params (M) | FLOPs (B) at 224 |
-| -------------------------------------------------------------------------------------------- | ------------- | -------- | -------- | ------------------- | ------------------------ | ---------- | ---------------- |
-| [YOLO26n-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-cls.pt) | 224           | 71.4     | 90.1     | 5.0 ± 0.3           | 1.1 ± 0.0                | 2.8        | 0.5              |
-| [YOLO26s-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-cls.pt) | 224           | 76.0     | 92.9     | 7.9 ± 0.2           | 1.3 ± 0.0                | 6.7        | 1.6              |
-| [YOLO26m-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m-cls.pt) | 224           | 78.1     | 94.2     | 17.2 ± 0.4          | 2.0 ± 0.0                | 11.6       | 4.9              |
-| [YOLO26l-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l-cls.pt) | 224           | 79.0     | 94.6     | 23.2 ± 0.3          | 2.8 ± 0.0                | 14.1       | 6.2              |
-| [YOLO26x-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x-cls.pt) | 224           | 79.9     | 95.0     | 41.4 ± 0.9          | 3.8 ± 0.0                | 29.6       | 13.6             |
+| Model                                                                                        | size (pixels) | acc top1 | acc top5 | CPU latency (ms) | GPU latency (ms) | params (M) | FLOPs (B) at 224 |
+| -------------------------------------------------------------------------------------------- | ------------- | -------- | -------- | ---------------- | ---------------- | ---------- | ---------------- |
+| [YOLO26n-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-cls.pt) | 224           | 71.4     | 90.1     | 0.53 ± 0.01      | 0.166 ± 0.000    | 2.8        | 0.4              |
+| [YOLO26s-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-cls.pt) | 224           | 76.0     | 92.9     | 1.21 ± 0.05      | 0.197 ± 0.001    | 6.7        | 1.5              |
+| [YOLO26m-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m-cls.pt) | 224           | 78.1     | 94.2     | 3.15 ± 0.01      | 0.265 ± 0.000    | 11.6       | 4.8              |
+| [YOLO26l-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l-cls.pt) | 224           | 79.0     | 94.6     | 4.46 ± 0.13      | 0.400 ± 0.001    | 14.1       | 6.0              |
+| [YOLO26x-cls](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x-cls.pt) | 224           | 79.9     | 95.0     | 9.52 ± 0.02      | 0.504 ± 0.001    | 29.6       | 13.5             |
 
 - **acc** values are model accuracy on the [ImageNet](https://docs.ultralytics.com/datasets/classify/imagenet) validation set. Reproduce with `yolo val classify data=path/to/ImageNet device=0`
-- **Speed** metrics are averaged over dataset val images; CPU speeds measured with [ONNX](https://onnx.ai/) export, GPU speeds with [TensorRT](https://developer.nvidia.com/tensorrt). See [YOLO Performance Metrics](https://docs.ultralytics.com/guides/yolo-performance-metrics) for details.
+- **Latency** is the mean ± one standard deviation per image after warmup at batch size 1 on 8 AMD EPYC 9655 cores (ONNX Runtime 1.32 FP32) and an NVIDIA RTX PRO 6000 (TensorRT 11.5 FP16). Timings exclude preprocessing.
 
 ## 🧩 Integrations
 
