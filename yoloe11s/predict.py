@@ -27,7 +27,7 @@ class Predictor(BasePredictor):
     def re_init_model(self, class_names: str) -> None:
         """Re-Initialize model with class names."""
         if not class_names.strip():
-            # Load YOLOE-11s model prompt free model into memory
+            # Load YOLOE-11s prompt-free model into memory
             self.model = YOLOE("yoloe-11s-seg-pf.pt")
 
         else:
@@ -42,7 +42,7 @@ class Predictor(BasePredictor):
         iou: float = Input(description="IoU threshold for NMS", default=0.5, ge=0.0, le=1.0),
         imgsz: int = Input(description="Image size", default=640, choices=[320, 416, 512, 640, 832, 1024, 1280]),
         class_names: str = Input(
-            description="Comma-separated list of class names to filter results (e.g., 'person, bus, sign') You can also leave it empty to detect classes automatically.",
+            description="Comma-separated list of class names to filter results (e.g., 'person, bus, sign'). You can also leave it empty to detect classes automatically.",
             default="person, bus, sign",
         ),
         return_json: bool = Input(description="Return detection results as JSON", default=False),
